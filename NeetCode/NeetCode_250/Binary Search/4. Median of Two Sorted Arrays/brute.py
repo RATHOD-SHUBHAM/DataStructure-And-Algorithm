@@ -49,3 +49,48 @@ class Solution:
             val1 = result[idx1]
 
             return val1
+
+
+
+# ======================================== Seperate Func  ================================================
+
+class Solution:
+    def merge(self, nums1, nums2):
+
+        m = len(nums1)
+        n = len(nums2)
+
+        i = j = 0
+
+        result = []
+
+        while i < m and j < n:
+            if nums1[i] < nums2[j]:
+                result.append(nums1[i])
+                i += 1
+            else:
+                result.append(nums2[j])
+                j += 1
+        
+        while i < m:
+            result.append(nums1[i])
+            i += 1
+        
+        while j < n:
+            result.append(nums2[j])
+            j += 1
+            
+        
+        return result
+
+    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
+
+        result = self.merge(nums1, nums2)
+
+        idx1 = (len(result) - 1) // 2
+        idx2 = idx1 + 1
+
+        if len(result) % 2 == 0:
+            return (result[idx1] + result[idx2]) / 2
+        else:
+            return result[idx1]

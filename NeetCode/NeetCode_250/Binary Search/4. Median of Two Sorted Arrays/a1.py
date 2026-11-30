@@ -51,6 +51,104 @@ class Solution:
 
             return val1
 
+class Solution:
+    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
+        m = len(nums1)
+        n = len(nums2)
+
+        total_len = (m + n) 
+
+        result = []
+
+        # Merge logic from merge sort
+        p1 = 0
+        p2 = 0
+
+        # Merge Logic
+        while p1 < m and p2 < n:
+            if nums1[p1] < nums2[p2]:
+                result.append(nums1[p1])
+                p1 += 1
+            
+            else:
+                result.append(nums2[p2])
+                p2 += 1
+        
+        # if elements are remaining from some array : the leftovers
+        while p1 < m:
+            result.append(nums1[p1])
+            p1 += 1
+
+        
+        while p2 < n:
+            result.append(nums2[p2])
+            p2 += 1
+
+
+        # Now check if this is odd or even merged array: formula changes are per that
+        if total_len % 2 == 0:
+            # median = (x + y) / 2
+            idx1 = (total_len - 1) // 2
+            idx2 = idx1 + 1
+
+            val1 = result[idx1]
+            val2 = result[idx2]
+
+            return (val1 + val2) / 2
+        
+        else:
+            # discard idx2
+            idx1 = total_len // 2
+            val1 = result[idx1]
+
+            return val1
+
+
+
+# ======================================== Seperate Func  ================================================
+
+class Solution:
+    def merge(self, nums1, nums2):
+
+        m = len(nums1)
+        n = len(nums2)
+
+        i = j = 0
+
+        result = []
+
+        while i < m and j < n:
+            if nums1[i] < nums2[j]:
+                result.append(nums1[i])
+                i += 1
+            else:
+                result.append(nums2[j])
+                j += 1
+        
+        while i < m:
+            result.append(nums1[i])
+            i += 1
+        
+        while j < n:
+            result.append(nums2[j])
+            j += 1
+            
+        
+        return result
+
+    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
+
+        result = self.merge(nums1, nums2)
+
+        idx1 = (len(result) - 1) // 2
+        idx2 = idx1 + 1
+
+        if len(result) % 2 == 0:
+            return (result[idx1] + result[idx2]) / 2
+        else:
+            return result[idx1]
+
+
 # =========================================== Count Logic ============================================
 """
 
@@ -260,15 +358,23 @@ class Solution:
 class Solution:
     def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
         # always search the SHORTER array
-        if len(nums1) > len(nums2):
-            nums1, nums2 = nums2, nums1
+        m = len(nums1)
+        n = len(nums2)
 
-        m, n = len(nums1), len(nums2)
+        # if my nums1 > nums 2, assume half = 5 elements we need in total, when i take certail element from from nums1(len of nums 1 is 6), which is c, then our d,which is remainging element from nums2(nums2 len is 3) will be d = 5 - c, now c is small like 0, then we need 5 elements from num2, what if nums2 if small and has only 3 element, then we are short of 2 element
+        # if we swap , we are ensure that it doesnot happen , now nums1 has 3 elemnt and d = 5 - 0, since nums2 is bigger than nums1, we know we have 5 elements that we can easily take
+        if m > n:
+            return self.findMedianSortedArrays(nums2, nums1)
+        
+
+        # Number of elements that form the left half: this is len and not index
         half = (m + n + 1) // 2          # size of the left side
 
-        left, right = 0, m               # c = how many elements to take from nums1
+        left = 0 
+        right = m               
+        
         while left <= right:
-            c = (left + right) // 2      # from nums1
+            c = left + (right-left) // 2      # c = how many elements to take from nums1
             d = half - c                 # from nums2 (forced)
 
             # the four numbers touching the cuts (sentinels when a side is empty)
@@ -281,7 +387,10 @@ class Solution:
                 if (m + n) % 2:
                     return float(max(l1, l2))
                 return (max(l1, l2) + min(r1, r2)) / 2
+            
             elif l1 > r2:
                 right = c - 1            # took too many from nums1
+            
             else:
+                # l2 > r1
                 left = c + 1             # took too few from nums1
