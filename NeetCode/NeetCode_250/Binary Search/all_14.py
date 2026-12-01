@@ -87,7 +87,53 @@ class Solution:
 
         return idx_left # or idx_right
 
-# ============================================ Combine 1 adn 2 ============================================================================
+
+# 2.1. ============================================ 34. Find First and Last Position of Element in Sorted Array ============================================================================
+class Solution:
+    def bisect_left(self, nums, t, n):
+        left = 0
+        right = n
+
+        while left < right:
+            mid = left + (right - left) // 2
+
+            if nums[mid] < t:
+                left = mid + 1
+            else:
+                right = mid
+        
+        return left
+    
+    def bisect_right(self, nums, t, n):
+        left = 0
+        right = n
+
+        while left < right:
+            mid = left + (right - left) // 2
+
+            if nums[mid] <= t:
+                left = mid + 1
+            else:
+                right = mid
+        
+        return left
+
+        
+    def searchRange(self, nums: list[int], target: int) -> list[int]:
+        n = len(nums)
+
+        if n < 1:
+            return [-1, -1]
+        
+        left_pos = self.bisect_left(nums, target, n)
+        right_pos = self.bisect_right(nums, target, n)
+
+        if left_pos == right_pos:
+            return [-1, -1]
+        else:
+            return [left_pos, right_pos - 1]
+
+# ============================================ Lc: 34, 35: Combine 1 adn 2 ============================================================================
 def bisect_left(nums, target):
     left, right = 0, len(nums)
     while left < right:

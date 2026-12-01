@@ -33,6 +33,18 @@ class Solution:
         else:
             return -1
 
+# =========================================== Bisect Left: Same as above ===========================================
+class Solution:
+    def search(self, nums: list[int], target: int) -> int:
+        n = len(nums)
+        
+        idx = bisect.bisect_left(nums, target)
+
+        if idx < n and nums[idx] == target:
+            return idx
+        else:
+            return -1
+
 # =========================================== Bisect Right ===========================================
 class Solution:
     def search(self, nums: list[int], target: int) -> int:
