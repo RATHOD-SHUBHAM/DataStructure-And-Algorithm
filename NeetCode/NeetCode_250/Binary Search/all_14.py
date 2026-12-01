@@ -207,6 +207,19 @@ class Solution:
         return k
 
 
+# ================= Same as above but with a for loop instead of while loop
+
+class Solution:
+    def mySqrt(self, x: int) -> int:
+        ans = 1
+
+        for i in range(1, x+1):
+            if i * i <= x:
+                ans = i
+            else:
+                return ans
+
+
 # Time: O(log x), about 31 iterations at most.
 # Space: O(1).
 # ===================================== k * k > x =====================================
@@ -244,6 +257,26 @@ class Solution:
                 left = mid + 1
             else:
                 right = mid - 1
+        
+        return left - 1
+
+# ========================== Bisect Right III ==========================
+
+class Solution:
+    def mySqrt(self, x: int) -> int:
+        if x <= 1 :
+            return x
+
+        left = 1
+        right = x
+
+        while left < right:
+            mid = left + (right - left) // 2
+
+            if mid * mid <= x:
+                left = mid + 1
+            else:
+                right = mid
         
         return left - 1
 
