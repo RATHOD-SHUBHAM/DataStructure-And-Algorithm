@@ -79,3 +79,69 @@ class Solution:
             dic[nums[i]] = i # Store along with the index
         
         return False
+
+
+# 2.2. =========================================== 220. Contains Duplicate III ==========================================
+# Index constraint  → guaranteed by window size (eviction keeps it honest)
+# Value constraint  → checked by bisect_left + range check
+
+# Study Equation before solving
+from bisect import bisect_left
+from sortedcontainers import SortedSet
+
+class Solution:
+    def containsNearbyAlmostDuplicate(self, nums: List[int], indexDiff: int, valueDiff: int) -> bool:
+        window = SortedSet() # Keep track of current number in window
+        # Sort it because, Sorted lets us jump straight to the right spot, like we know every number to left is smaller and to right is bigger, atleast this gives us an idea
+
+
+        ptr = 0 # this will help is shrink the window
+        # this will point to element of nums and not window
+
+
+        for num in nums:
+            range = [num - valueDiff, num + valueDiff] # this we got from the equation we solved
+            # so our range is num - valueDiff -------- x -------- num + valueDiff
+                                # (low)                                (high)
+
+            # lets choose the low
+            pos = window.bisect_left(range[0]) # so this will tell us that, for sure that any number at or to the right of pos in window will be >= nums - valueDiff (low)
+
+            # now we need to check if number is <= high
+            if pos < len(window) and abs(num - window[pos]) <= valueDiff:
+                return True
+
+            # Add to window
+            window.add(num)
+
+            # Shrink window if needed
+            if len(window) > indexDiff:
+                window.remove(nums[ptr])
+                ptr += 1
+        
+        return False
+
+
+# ======================================== If we have to return indices ============================================
+class Solution:
+    def containsNearbyAlmostDuplicate(self, nums: List[int], indexDiff: int, valueDiff: int) -> bool:
+        window = SortedSet() # (value, index)
+        ptr = 0
+
+        for i, num in enumerate(nums):
+            range = [num - valueDiff, num + valueDiff]
+            pos = window.bisect_left(range[0])
+
+            if pos < len(window) and abs(window[pos] - num) <= valueDiff:
+                # return [windows[pos][1], i]
+                return True
+            
+            window.add((num, i))
+
+            if len(window) > indexDiff:
+                window.remove(nums[ptr])
+                ptr += 1
+            
+        
+        # return [-1, -1] # if we have to return index
+        return False

@@ -83,3 +83,27 @@ class Solution:
         
         return False
 
+
+# ======================================== If we have to return indices ============================================
+class Solution:
+    def containsNearbyAlmostDuplicate(self, nums: List[int], indexDiff: int, valueDiff: int) -> bool:
+        window = SortedSet() # (value, index)
+        ptr = 0
+
+        for i, num in enumerate(nums):
+            range = [num - valueDiff, num + valueDiff]
+            pos = window.bisect_left(range[0])
+
+            if pos < len(window) and abs(window[pos] - num) <= valueDiff:
+                # return [windows[pos][1], i]
+                return True
+            
+            window.add((num, i))
+
+            if len(window) > indexDiff:
+                window.remove(nums[ptr])
+                ptr += 1
+            
+        
+        # return [-1, -1] # if we have to return index
+        return False
