@@ -123,25 +123,25 @@ class Solution:
 
 
 # ======================================== If we have to return indices ============================================
+from bisect import bisect_left
+from sortedcontainers import SortedSet
+
 class Solution:
-    def containsNearbyAlmostDuplicate(self, nums: List[int], indexDiff: int, valueDiff: int) -> bool:
+    def containsNearbyAlmostDuplicate(self, nums: list[int], indexDiff: int, valueDiff: int) -> bool:
         window = SortedSet() # (value, index)
-        ptr = 0
 
         for i, num in enumerate(nums):
             range = [num - valueDiff, num + valueDiff]
-            pos = window.bisect_left(range[0])
+            pos = window.bisect_left((range[0], -1)) 
 
-            if pos < len(window) and abs(window[pos] - num) <= valueDiff:
-                # return [windows[pos][1], i]
+            if pos < len(window) and abs(num - window[pos][0]) <= valueDiff:
+                # return (window[pos][1], i)
                 return True
             
             window.add((num, i))
 
             if len(window) > indexDiff:
-                window.remove(nums[ptr])
-                ptr += 1
-            
+                window.remove((nums[i - indexDiff], i - indexDiff))
         
-        # return [-1, -1] # if we have to return index
+        # return [-1, -1]
         return False
