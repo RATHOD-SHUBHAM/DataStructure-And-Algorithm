@@ -395,3 +395,260 @@ class Solution:
 """
 nums = [2, 1], val = 2
 """
+
+
+# 8.1 =========================================== 169. Majority Element ===========================================
+# Freq Sort Logic
+
+# Tc:O(n) | Sc: O(n)
+
+from collections import Counter
+class Solution:
+    def majorityElement(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        count = collections.Counter(nums)
+
+        freq = [-math.inf] * (n+1)
+        for key, cnt in count.items():
+            freq[cnt] = key
+        
+
+        for ele in reversed(freq):
+            if ele == -math.inf:
+                continue
+            else:
+                return ele
+# ---------------------------------------------------------------------------------------------------
+# Tc and Sc: O(n)
+
+from collections import Counter
+class Solution:
+    def majorityElement(self, nums: list[int]) -> int:
+        count_array = Counter(nums)
+
+        maj_val = max(count_array.values())
+
+        for key, val in count_array.items():
+            if val == maj_val:
+                return key
+# ---------------------------------------------------------------------------------------------------
+# Boyer-Moore Logic: Tc: O(n) | Sc: O(1)
+
+class Solution:
+    def majorityElement(self, nums: list[int]) -> int:
+        maj_ele = nums[0]
+
+        vote = 0
+
+        for num in nums:
+            if vote == 0:
+                maj_ele = num
+            
+            if num == maj_ele:
+                vote += 1
+            else:
+                vote -= 1
+
+        return maj_ele
+
+# ---------------------------------------------------------------------------------------
+"""
+Can you answer this:
+
+Why does this algorithm only work because the majority element is guaranteed to appear more than n/2 times?
+What would happen if there was no majority element?
+
+This is a common follow-up interview question — worth thinking about! 🤔
+
+"""
+# Tc: O(n) | Sc: O(1)
+
+class Solution:
+    def majorityElement(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        count = 0 # polling
+        maj_ele = -math.inf
+
+        for i in range(n):
+            if count == 0:
+                maj_ele = nums[i]
+                count += 1
+            
+            else:
+                if nums[i] == maj_ele:
+                    count += 1
+                else:
+                    count -= 1
+        
+        # return maj_ele
+        
+        # The second pass is a verification step — if no majority element exists, you return None implicitly instead of a wrong answer.
+        counter = 0
+        for num in nums:
+            if maj_ele == num:
+                counter += 1
+        
+        if counter > (n/2):
+            return maj_ele 
+        
+## Same as above but with a different implementation of the second pass
+# Tc: O(n) | Sc: O(1)
+class Solution:
+    def majorityElement(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        count = 0 # polling
+        maj_ele = nums[0]
+
+        for num in nums:
+            if count == 0:
+                maj_ele = num
+                
+            # Voting
+            if num == maj_ele:
+                count += 1
+            else:
+                count -= 1
+        
+        # The second pass is a verification step — if no majority element exists, you return None implicitly instead of a wrong answer.
+        cnt_maj_ele = nums.count(maj_ele)
+
+        if cnt_maj_ele > (n/2):
+            return maj_ele
+
+
+# 8.2 =========================================== 229. Majority Element II ===========================================
+# Tc and Sc: O(n)
+class Solution:
+    def majorityElement(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+
+        count_array = Counter(nums)
+
+        op = []
+        for cnt, freq in count_array.items():
+            if freq > n/3:
+                op.append(cnt)
+        
+        return op
+
+# ---------------------------------------: Boyer-Moore Logic :------------------------------------------------------------
+
+"""
+For an array of length n:
+
+There can be at most one majority element which is more than ⌊n/2⌋ times.
+There can be at most two majority elements which are more than ⌊n/3⌋ times.
+There can be at most three majority elements which are more than ⌊n/4⌋ times.
+
+So, There can be at most k-1 majority elements which are more than ⌊n/k⌋ times.
+"""
+
+class Solution:
+    def majorityElement(self, nums: List[int]) -> List[int]:
+        n = len(nums)
+
+        count_1 = 0
+        mode_1 = 0
+
+        count_2 = 0
+        mode_2 = 0
+
+        for i in range(n):
+            # Check if the number is not same as second number
+            if count_1 == 0 and nums[i] != mode_2:
+                mode_1 = nums[i]
+            
+            # Check if the number is not same as first number
+            if count_2 == 0 and nums[i] != mode_1:
+                mode_2 = nums[i]
+
+            
+            ## Voting
+            # if the number is same increase count
+            if nums[i] == mode_1:
+                count_1 += 1
+            
+            elif nums[i] == mode_2:
+                count_2 += 1
+            
+            # If number is not same decrease count
+            else:
+                count_1 -= 1
+                count_2 -= 1
+            
+            # Saftey: if in case count goes less than 0: which will not happen but still reset it back
+            if count_1 < 0:
+                count_1 = 0
+            if count_2 < 0:
+                count_2 = 0
+        
+
+
+        ## Verification
+
+        # Get the maj elements and its count
+        maj_1 = maj_2 = 0
+        for num in nums:
+            if num == mode_1:
+                maj_1 += 1
+            elif num == mode_2:
+                maj_2 += 1
+        
+
+        # Check if the maj element's count are greater than n / 3
+        op = []
+        if maj_1 > (n // 3):
+            op.append(mode_1)
+        if maj_2 > (n // 3):
+            op.append(mode_2)
+        
+
+        return op
+
+
+# ---------------------------------------: Misra-Gries generalization of Boyer-Moore. :------------------------------------------------------------
+
+"""
+Three branches:
+1. already tracked: count it
+2. free slot: start tracking it
+3. no room: cancel
+    - decrement every count — the core BM voting step
+    - drop zeros
+"""
+
+class Solution:
+    def generalized_majority_Element(self, nums, k=3):
+        n = len(nums)
+        candidates = {}  # {candidate: count}
+
+        # The three branches
+        for num in nums:
+            
+            # 1. already tracked: count it
+            if num in candidates: 
+                candidates[num] += 1
+            
+            # 2. free slot: start tracking it
+            elif len(candidates) < k - 1:
+                candidates[num] = 1
+            
+            # 3. no room: cancel
+            else:
+                # decrement every count — the core BM voting step
+                candidates = {c: cnt - 1 for c, cnt in candidates.items()}
+                
+                # drop zeros
+                candidates = {c: cnt for c, cnt in candidates.items() if cnt > 0}
+
+        # Verification pass
+        return [
+            c for c in candidates
+            if nums.count(c) > n // k
+        ]
+
+    def majorityElement(self, nums: List[int]) -> List[int]:
+        return self.generalized_majority_Element(nums, k=3)

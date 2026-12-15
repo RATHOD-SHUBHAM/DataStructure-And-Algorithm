@@ -1,10 +1,13 @@
 """
-The pattern is:
+Misra-Gries generalization of Boyer-Moore.
 
-For n/k, you need k-1 candidates.
 
-The reasoning is simple — at most k-1 elements can appear more than n/k times (since k elements each appearing > n/k times would require > n total elements, which is impossible).
-
+Three branches:
+1. already tracked: count it
+2. free slot: start tracking it
+3. no room: cancel
+    - decrement every count — the core BM voting step
+    - drop zeros
 """
 
 class Solution:
@@ -12,15 +15,23 @@ class Solution:
         n = len(nums)
         candidates = {}  # {candidate: count}
 
+        # The three branches
         for num in nums:
-            if num in candidates:
+            
+            # 1. already tracked: count it
+            if num in candidates: 
                 candidates[num] += 1
+            
+            # 2. free slot: start tracking it
             elif len(candidates) < k - 1:
                 candidates[num] = 1
+            
+            # 3. no room: cancel
             else:
-                # Cancel everyone — the core BM voting step
+                # decrement every count — the core BM voting step
                 candidates = {c: cnt - 1 for c, cnt in candidates.items()}
-                # Filter zero values
+                
+                # drop zeros
                 candidates = {c: cnt for c, cnt in candidates.items() if cnt > 0}
 
         # Verification pass
