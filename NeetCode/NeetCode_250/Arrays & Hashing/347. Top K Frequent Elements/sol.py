@@ -1,29 +1,32 @@
+# 11 =========================================== 347. Top K Frequent Elements ===========================================
+# This can also be solved with Quick Select Algorithm.
+
 # Using idea from : 11. Frequency Sort algorithm
 # Tc and Sc: O(n)
 class Solution:
-    def topKFrequent(self, nums: List[int], k: int) -> List[int]:
+    def topKFrequent(self, nums: list[int], k: int) -> list[int]:
         n = len(nums)
 
-        # Get the freq of each element
-        count = collections.Counter(nums)
-        # print(count)
-
-        # Add them in bucket based on the frequency
-        freq_bucket = [[] for _ in range(n+1)]
-        for ele, freq in count.items():
-            freq_bucket[freq].append(ele)
+        # 1. Get Frequencey
+        dic = collections.defaultdict(int)
+        for num in nums:
+            dic[num] += 1
         
-        # print(freq_bucket)
+        # 2. Organize frequency in their respective buckets
+        freq_bucket = [[] for _ in range (n + 1)]
+        for key, val in dic.items():
+            freq_bucket[val].append(key)
 
-        # Extract element from the bucket 
-        output = []
-        for bucket in reversed(freq_bucket):
-            if bucket:
-                for ele in bucket:
-                    output.append(ele)
+        # 3. Extract most frequent from the bucket
+        op = []
+        for ele in reversed(freq_bucket):
+            if ele:
+                op.extend(ele)
+            
+            if len(op) == k:
+                return op
 
-                    if len(output) == k:
-                        return output
+
 
 
 """
