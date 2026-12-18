@@ -29,19 +29,23 @@ class NumArray:
 # Using PreFix Sum
 class NumArray:
 
-    def __init__(self, nums: List[int]):
+    def __init__(self, nums: list[int]):
         self.nums = nums
 
-        for i in range(1, len(self.nums)):
-            self.nums[i] = self.nums[i-1] + self.nums[i]
-        
+        n = len(self.nums)
+
+        self.prefix_sum = [-1] * n
+        self.prefix_sum[0] = self.nums[0]
+
+        for i in range(1, n):
+            self.prefix_sum[i] = self.prefix_sum[i-1] + self.nums[i]
 
     def sumRange(self, left: int, right: int) -> int:
-        
-        sum_of_ele = self.nums[right] - (self.nums[left - 1] if left != 0 else 0)
-
-        return sum_of_ele
-
+        # if right has the total length, and we exclude the left -1 part, we get the sum between left and right
+        if left - 1 >= 0:
+            return self.prefix_sum[right] - self.prefix_sum[left - 1]
+        else:
+            return self.prefix_sum[right]
         
 
 

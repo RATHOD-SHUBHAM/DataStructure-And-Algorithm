@@ -108,3 +108,115 @@ class Codec:
 # Your Codec object will be instantiated and called as such:
 # codec = Codec()
 # codec.decode(codec.encode(strs))
+
+
+# 13.1 =========================================== 303. Range Sum Query - Immutable ===========================================
+# Tc: O(n) | Sc: O(1)
+
+# Using For Loop
+class NumArray:
+
+    def __init__(self, nums: List[int]):
+        self.nums = nums
+        
+
+    def sumRange(self, left: int, right: int) -> int:
+        
+        sum_of_ele = 0
+
+        for i in range(left, right + 1):
+            sum_of_ele += self.nums[i]
+        
+        return sum_of_ele
+
+
+# Your NumArray object will be instantiated and called as such:
+# obj = NumArray(nums)
+# param_1 = obj.sumRange(left,right)
+
+
+# ---------------------------------- ------------------ ------------------- ------------------ -
+# Tc: O(1) | Sc: O(1)
+# The pre-computation done in the constructor takes O(n) time. Each sumRange query's time complexity is O(1) as the look up operation is constant time.
+
+# Using PreFix Sum
+class NumArray:
+
+    def __init__(self, nums: list[int]):
+        self.nums = nums
+
+        n = len(self.nums)
+
+        self.prefix_sum = [-1] * n
+        self.prefix_sum[0] = self.nums[0]
+
+        # compute the prefix sum for the array
+        for i in range(1, n):
+            self.prefix_sum[i] = self.prefix_sum[i-1] + self.nums[i]
+
+    def sumRange(self, left: int, right: int) -> int:
+        # if right has the total length, and we exclude the left -1 part, we get the sum between left and right
+        if left - 1 >= 0:
+            return self.prefix_sum[right] - self.prefix_sum[left - 1]
+        else:
+            return self.prefix_sum[right]
+        
+
+
+# Your NumArray object will be instantiated and called as such:
+# obj = NumArray(nums)
+# param_1 = obj.sumRange(left,right)
+
+
+# 13.2 =========================================== 304. Range Sum Query 2D - Immutable ===========================================
+class NumMatrix:
+
+    def __init__(self, matrix: list[list[int]]):
+        self.matrix = matrix
+
+        m = len(self.matrix) # no of rows
+        n = len(self.matrix[0]) # no of columns
+
+        # Compute the prefix sum
+        self.mat = [[math.inf for _ in range(n)]for _ in range(m)]
+        self.mat[0][0] = self.matrix[0][0]
+
+        # compute the prefix sum for first row
+        for j in range(1, n):
+            self.mat[0][j] = self.mat[0][j-1] + self.matrix[0][j]
+        
+        # compute the prefix sum of first column
+        for i in range(1, m):
+            self.mat[i][0] = self.mat[i-1][0] + self.matrix[i][0]
+        
+        # Compute the prefix sum for middle section of matrix
+        for i in range(1, m):
+            for j in range(1, n):
+                self.mat[i][j] = self.matrix[i][j] + self.mat[i-1][j] + self.mat[i][j-1] - self.mat[i-1][j-1]
+        
+        # print(self.mat)
+
+        
+    def sumRegion(self, row1: int, col1: int, row2: int, col2: int) -> int:
+        # Sum of the whole block
+        total_block_sum = self.mat[row2][col2]
+
+        # left portion of the block
+        left_portion = self.mat[row2][col1 - 1] if col1 - 1 >= 0 else 0
+
+        # upper poertion of the block
+        upper_portion = self.mat[row1-1][col2] if row1 - 1 >= 0 else 0
+
+        # common area : add this back because we ended up removing twice
+        diagonal_area = self.mat[row1-1][col1-1] if row1 - 1 >= 0 and col1 - 1 >= 0 else 0
+
+        # Apply formula
+        sum_of_section_of_block = total_block_sum - (left_portion + upper_portion) + diagonal_area
+
+        return sum_of_section_of_block
+
+
+
+# Your NumMatrix object will be instantiated and called as such:
+# obj = NumMatrix(matrix)
+# param_1 = obj.sumRegion(row1,col1,row2,col2)
