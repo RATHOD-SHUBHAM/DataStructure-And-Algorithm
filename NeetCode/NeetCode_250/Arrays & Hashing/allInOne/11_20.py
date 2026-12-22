@@ -371,3 +371,64 @@ class Solution:
                 cell_set[cell_no].add(val)
         
         return True
+
+
+# 16 =========================================== 128. Longest Consecutive Sequence ===========================================
+# ------------------------------------------ Counting Forward ------------------------------------------
+# Tc and Sc: O(N)
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        # Convert list to set for O(1) average-time lookups
+        # Also removes duplicate values automatically
+        nums_set = set(nums)
+
+        lcs = 0
+
+        # Iterate over the SET instead of the original list
+        # to avoid processing duplicate numbers unnecessarily
+        for num in nums_set:
+
+            # Important: To prevent recounting of same sequence multiple times
+            # Only start counting from the BEGINNING of a sequence
+            # If (num - 1) exists, then `num` is not a sequence start → skip
+            if num - 1 in nums_set:
+                continue
+            
+            count = 1
+            while num+1 in nums_set:
+                count += 1
+                num += 1  # move to next consecutive number
+            
+            # Update the global maximum if the current sequence is longer
+            lcs = max(lcs, count)
+        
+        return lcs
+
+
+
+
+
+# ------------------------------------------ Counting Backward ------------------------------------------
+class Solution:
+    def longestConsecutive(self, nums: list[int]) -> int:
+        n = len(nums)
+
+        nums_set = set(nums)
+
+        max_len = 0
+
+        for num in nums_set:
+            # Important: To prevent recounting of same sequence multiple times
+            if num + 1 in nums_set:
+                continue
+
+            count = 1
+            while num - 1 in nums_set:
+                count += 1
+                num -= 1
+            
+            max_len = max(max_len, count)
+        
+        return max_len
