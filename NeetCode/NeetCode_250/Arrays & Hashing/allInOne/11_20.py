@@ -432,3 +432,265 @@ class Solution:
             max_len = max(max_len, count)
         
         return max_len
+
+
+# 17.1 =========================================== 121. Best Time to Buy and Sell Stock ===========================================
+
+"""
+Idea:
+Assume the current day is min price and explore the upcoming days in hope of finding a higher price to sell at. 
+
+"""
+
+# Tc: O(n^2) "|" Sc: O(1)
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        n = len(prices)
+
+        profit = 0
+
+        for i in range(n-1):
+            min_price = prices[i] # assume current day price to be min
+            
+            # Explore to find high selling price
+            for j in range(i+1, n):
+                max_price = prices[j]
+
+                cur_profit = max_price - min_price
+
+                profit = max(profit, cur_profit)
+        
+        return profit
+
+# ------------------------------------ Using 1 pass ------------------------------------
+
+# Tc: O(n) "|" Sc: O(1)
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        n = len(prices)
+
+        min_price = math.inf
+
+        profit = 0
+
+        for i in range(n):
+            cur_price = prices[i]
+
+            # If cur day has lower price then -> Buy
+            if cur_price < min_price:
+                min_price = cur_price # Valley
+            
+            else:
+                # Sell on this day -> check the profit
+                cur_profit = cur_price - min_price # Peak
+                profit = max(profit, cur_profit) # Max Peak
+        
+        return profit
+
+# 17.2 =========================================== 122. Best Time to Buy and Sell Stock II ===========================================
+
+"""
+Total Profit=∑_i(height(peak_i)−height(valley_i​)
+
+Idea: Every valley we buy stock and every peak we sell the stock
+"""
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        n = len(prices)
+
+        profit = 0
+
+        i = 0
+
+        while i < n - 1:
+            # Get the next valley
+            while i < n - 1 and prices[i] >= prices[i+1]:
+                i += 1
+            
+            valley = prices[i]
+
+            # Get the next peak
+            while i < n - 1 and prices[i] <= prices[i+1]:
+                i += 1
+            
+            peak = prices[i]
+
+            cur_profit = peak - valley
+
+            profit += cur_profit
+
+        return profit
+    
+
+# ------------------------------------ Compounding ------------------------------------
+
+"""
+Total Profit=∑_i(height(peak_i)−height(valley_i​)
+
+Idea: Every inclination is a profit
+
+Take ex :- [1,4,7,8]
+if you take (1, 8) , diff = 7
+or if you take (1, 4), (4, 7), (7, 8), diff = 3 + 3 + 1 = 7
+
+Going directly to 8, or going to 8 by adding all differences in between is same in result, so rather than thinking to jump, think it in this way.
+"""
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        n = len(prices)
+
+        profit = 0
+
+        buy = prices[0]
+
+        for i in range(1, n):
+            # if prices[i] < prices[i-1]:
+            #     buy = prices[i] # saying we got to buy here
+            # else:
+            #     sell
+            #     profit += prices[i] - prices[i-1]
+
+            # Simplifying the abiove by keeping only sell.
+            if prices[i] >= prices[i-1]:
+                profit += prices[i] - prices[i-1]
+        
+        return profit
+
+
+
+# 18 =========================================== 229. Majority Element II ===========================================
+
+# Tc and Sc: O(n)
+class Solution:
+    def majorityElement(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+
+        count_array = Counter(nums)
+
+        op = []
+        for cnt, freq in count_array.items():
+            if freq > n/3:
+                op.append(cnt)
+        
+        return op
+
+# ---------------------------------------: Boyer-Moore Logic :------------------------------------------------------------
+
+"""
+For an array of length n:
+
+There can be at most one majority element which is more than ⌊n/2⌋ times.
+There can be at most two majority elements which are more than ⌊n/3⌋ times.
+There can be at most three majority elements which are more than ⌊n/4⌋ times.
+
+So, There can be at most k-1 majority elements which are more than ⌊n/k⌋ times.
+"""
+
+class Solution:
+    def majorityElement(self, nums: List[int]) -> List[int]:
+        n = len(nums)
+
+        count_1 = 0
+        mode_1 = 0
+
+        count_2 = 0
+        mode_2 = 0
+
+        for i in range(n):
+            # Check if the number is not same as second number
+            if count_1 == 0 and nums[i] != mode_2:
+                mode_1 = nums[i]
+            
+            # Check if the number is not same as first number
+            if count_2 == 0 and nums[i] != mode_1:
+                mode_2 = nums[i]
+
+            
+            ## Voting
+            # if the number is same increase count
+            if nums[i] == mode_1:
+                count_1 += 1
+            
+            elif nums[i] == mode_2:
+                count_2 += 1
+            
+            # If number is not same decrease count
+            else:
+                count_1 -= 1
+                count_2 -= 1
+            
+            # Saftey: if in case count goes less than 0: which will not happen but still reset it back
+            if count_1 < 0:
+                count_1 = 0
+            if count_2 < 0:
+                count_2 = 0
+        
+
+
+        ## Verification
+
+        # Get the maj elements and its count
+        maj_1 = maj_2 = 0
+        for num in nums:
+            if num == mode_1:
+                maj_1 += 1
+            elif num == mode_2:
+                maj_2 += 1
+        
+
+        # Check if the maj element's count are greater than n / 3
+        op = []
+        if maj_1 > (n // 3):
+            op.append(mode_1)
+        if maj_2 > (n // 3):
+            op.append(mode_2)
+        
+
+        return op
+
+
+# ---------------------------------------: Misra-Gries generalization of Boyer-Moore. :------------------------------------------------------------
+
+"""
+Three branches:
+1. already tracked: count it
+2. free slot: start tracking it
+3. no room: cancel
+    - decrement every count — the core BM voting step
+    - drop zeros
+"""
+
+class Solution:
+    def generalized_majority_Element(self, nums, k=3):
+        n = len(nums)
+        candidates = {}  # {candidate: count}
+
+        # The three branches
+        for num in nums:
+            
+            # 1. already tracked: count it
+            if num in candidates: 
+                candidates[num] += 1
+            
+            # 2. free slot: start tracking it
+            elif len(candidates) < k - 1:
+                candidates[num] = 1
+            
+            # 3. no room: cancel
+            else:
+                # decrement every count — the core BM voting step
+                candidates = {c: cnt - 1 for c, cnt in candidates.items()}
+                
+                # drop zeros
+                candidates = {c: cnt for c, cnt in candidates.items() if cnt > 0}
+
+        # Verification pass
+        return [
+            c for c in candidates
+            if nums.count(c) > n // k
+        ]
+
+    def majorityElement(self, nums: List[int]) -> List[int]:
+        return self.generalized_majority_Element(nums, k=3)
