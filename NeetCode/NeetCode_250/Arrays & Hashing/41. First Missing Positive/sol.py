@@ -57,6 +57,9 @@ class Solution:
                 nums[idx] = -(n + 1) # Ideal Value: special sentinel for zero slots:
                                     # negative (= visited) but abs() gives n+1, which is out of bounds and safely
                                     # ignored in this loop if seen again
+            
+            # else:
+                # if there is a negative val, then its already visited
 
         # Step 3: find first unvisited index
         for x in range(n):
@@ -80,7 +83,7 @@ class Solution:
 
         i = 0
 
-        # Step 1: Cycle sort to place elemnent in correct position
+        # Step 1: Cycle sort to place element in correct position
         while i < n:
             # Keep looping until we find an element that is at its correct position.
             correct_idx = nums[i] - 1 # elements correct position in array
